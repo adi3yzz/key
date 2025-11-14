@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DX Key System</title>
+  <style>
+    body {
+      background: #0f0f0f;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 80px;
+    }
+    .box {
+      background: #1b1b1b;
+      padding: 20px;
+      border-radius: 12px;
+      max-width: 450px;
+      margin: auto;
+      box-shadow: 0 0 10px #444;
+    }
+    button {
+      margin-top: 12px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #3498db;
+      color: #fff;
+      font-size: 15px;
+    }
+    #hwidBox, #keyBox {
+      background: #333;
+      padding: 10px;
+      border-radius: 6px;
+      margin-top: 10px;
+      word-wrap: break-word;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>DX Key System</h2>
+  <p>Click the button below to get your HWID.<br>Then your key will generate automatically.</p>
+
+  <button onclick="getHWID()">Get HWID</button>
+
+  <div id="hwidBox">HWID will appear here…</div>
+  <div id="keyBox">Your KEY will appear here…</div>
+
+</div>
+
+<script>
+// Short salted SHA256 key (Salt option 3)
+async function generateKey(hwid) {
+    const salt = "AXE-Power-999";
+    const encoder = new TextEncoder();
+    const data = encoder.encode(hwid + salt);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    const hexHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    return "DX-" + hexHash.substring(0, 10); // first 10 chars only
+}
+
+function getHWID() {
+    // Roblox HWID cannot be fetched in browser
+    // User must paste HWID from script part
+    const hwid = prompt("Paste your HWID here (copied from script):");
+
+    if (!hwid) {
+        alert("HWID not entered.");
+        return;
+    }
+
+    document.getElementById("hwidBox").innerText = "HWID: " + hwid;
+
+    generateKey(hwid).then(key => {
+        document.getElementById("keyBox").innerText = "KEY: " + key;
+    });
+}
+</script>
+
+</body>
+</html>
